@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using RestaurantReservation.Db.Models;
+using RestaurantReservation.Db.Views;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -57,6 +58,18 @@ namespace RestaurantReservation.Db
                 .WithOne(oi => oi.MenuItem)
                 .OnDelete(DeleteBehavior.Restrict);
 
+
+            modelBuilder.Entity<ReservationDetailsView>(entity =>
+            {
+                entity.ToView("vw_ReservationDetails");
+                entity.HasNoKey(); 
+            });
+
+            modelBuilder.Entity<EmployeeDetailsView>(entity =>
+            {
+                entity.ToView("vw_EmployeeDetails");
+                entity.HasNoKey(); 
+            });
 
 
             modelBuilder.Entity<Restaurant>().HasData(
