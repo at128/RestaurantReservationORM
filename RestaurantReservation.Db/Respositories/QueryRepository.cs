@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using RestaurantReservation.Db.Models;
+using RestaurantReservation.Db.Views;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -73,5 +74,52 @@ namespace RestaurantReservation.Db.Respositories
 
             return averageAmount ?? 0;
         }
+
+
+        public async Task<List<ReservationDetailsView>> GetReservationDetailsAsync()
+        {
+            return await _context.Set<ReservationDetailsView>()
+                                 .AsNoTracking()
+                                 .ToListAsync();
+        }
+
+
+        public async Task<List<EmployeeDetailsView>> GetEmployeeDetailsAsync()
+        {
+            return await _context.Set<EmployeeDetailsView>()
+                                 .AsNoTracking()
+                                 .ToListAsync();
+        }
+
+        public async Task<decimal> GetRestaurantTotalRevenueAsync(int restaurantId)
+        {
+            await using var connection = _context.Database.GetDbConnection();
+            await connection.OpenAsync();
+
+            await using var command = connection.CreateCommand();
+            command.CommandText = "SELECT dbo.fn_GetRestaurantTotalRevenue(@RestaurantId)";
+
+            var parameter = command.CreateParameter();
+            parameter.ParameterName = "@RestaurantId";
+            parameter.Value = restaurantId;
+            command.Parameters.Add(parameter);
+
+            var result = await command.ExecuteScalarAsync();
+
+            return result != null && result != DBNull.Value
+                ? Convert.ToDecimal(result)
+                : 0m;
+        }
+
+
+        public async Task<List<Customer>> GetCustomersWithPartySizeGreaterThanAsync(int minPartySize)
+        {
+            return await _context.Customers
+                .FromSqlInterpolated($"EXEC sp_GetCustomersWithMinPartySize {minPartySize}")
+                .AsNoTracking()
+                .ToListAsync();
+        }
+
     }
+
 }
